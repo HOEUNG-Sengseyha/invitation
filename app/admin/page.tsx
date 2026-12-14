@@ -1,0 +1,17 @@
+import Studio from "@/components/admin/Studio";
+
+export const metadata = { title: "Wedding Studio", robots: { index: false } };
+export const dynamic = "force-dynamic";
+
+export default function AdminPage() {
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)
+    return (
+      <main className="adm p-6">
+        <div className="card">
+          <h2>Supabase isn’t configured</h2>
+          <p style={{ fontSize: 14 }}>Copy <code>.env.local.example</code> → <code>.env.local</code>, add your project URL + anon key, run <code>supabase/migrations/001_init.sql</code>, then restart <code>npm run dev</code>.</p>
+        </div>
+      </main>
+    );
+  return <Studio />;
+}
