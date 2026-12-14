@@ -2,7 +2,7 @@
 -- Tokens live in their own owner-only table (the weddings table is publicly readable).
 create table if not exists public.wedding_secrets (
   wedding_id uuid primary key references public.weddings(id) on delete cascade,
-  manage_token text not null unique default replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '')
+  manage_token  text not null unique default replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '')
 );
 alter table public.wedding_secrets enable row level security;
 drop policy if exists "secrets owner read"   on public.wedding_secrets;

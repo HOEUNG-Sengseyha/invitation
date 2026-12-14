@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { createClient, hasSupabase } from "@/lib/supabase/client";
-import { tokenApi } from "@/lib/guestApi";
+import { tokenApi, tokenWishApi } from "@/lib/guestApi";
+import WishesPanel from "./Wishes";
 import { M, type MLang } from "@/lib/mgrText";
 import GuestsPanel from "./Guests";
 
@@ -11,6 +12,7 @@ interface Info { slug: string; groom_km: string; groom_en: string; groom_short: 
 export default function Manager({ token }: { token: string }) {
   const sb = useMemo(() => (hasSupabase() ? createClient() : null), []);
   const api = useMemo(() => (sb ? tokenApi(sb, token) : null), [sb, token]);
+  const wishApi = useMemo(() => (sb ? tokenWishApi(sb, token) : null), [sb, token]);
   const [lang, setLang] = useState<MLang>("km");
   const [info, setInfo] = useState<Info | null>(null);
   const [state, setState] = useState<"loading" | "ok" | "bad">("loading");
@@ -41,6 +43,7 @@ export default function Manager({ token }: { token: string }) {
             </div>
             <div style={{ marginTop: 20 }}>
               <GuestsPanel api={api} slug={info.slug} couple={`${info.groom_short || info.groom_en} & ${info.bride_short || info.bride_en}`} lang={lang} />
+              {wishApi && <WishesPanel api={wishApi} lang={lang} />}
             </div>
           </>
         )}

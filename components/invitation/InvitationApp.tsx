@@ -11,6 +11,7 @@ import TopBar from "./TopBar";
 import { FormalInvitation, Couple, Countdown, Programme } from "./Sections1";
 import { LoveStory, Candle, Gallery, Venue, Gift, ThankYou } from "./Sections2";
 import RsvpSection from "./Rsvp";
+import WishesSection from "./Wishes";
 
 export default function InvitationApp({ wedding, preview = false }: { wedding: Wedding; preview?: boolean }) {
   const [w, setW] = useState(wedding);
@@ -128,6 +129,7 @@ export default function InvitationApp({ wedding, preview = false }: { wedding: W
           <Gallery />
           <Venue />
           <RsvpSection />
+          <WishesSection />
           <Gift />
           <ThankYou />
         </main>

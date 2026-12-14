@@ -8,7 +8,8 @@ import { PALETTE_KEYS, THEMES } from "@/lib/themes";
 import { removeMedia } from "@/lib/media";
 import type { IconType, Palette, Wedding } from "@/lib/types";
 import GuestsPanel from "./Guests";
-import { ownerApi } from "@/lib/guestApi";
+import { ownerApi, ownerWishApi } from "@/lib/guestApi";
+import WishesPanel from "./Wishes";
 import { DropZone, Hex, ImageField, Text } from "./Fields";
 
 const ICON_TYPES: IconType[] = ["procession", "ring", "haircut", "blessing", "feast"];
@@ -30,6 +31,7 @@ export default function Studio({ weddingId }: { weddingId: string }) {
   const [status, setStatus] = useState("Loading…");
   const [previewOpen, setPreviewOpen] = useState(false);
   const guestApi = useMemo(() => ownerApi(sb, weddingId), [sb, weddingId]);
+  const wishApi = useMemo(() => ownerWishApi(sb, weddingId), [sb, weddingId]);
   const frame = useRef<HTMLIFrameElement>(null);
   const [frameKey, setFrameKey] = useState(0);
 
@@ -90,6 +92,7 @@ export default function Studio({ weddingId }: { weddingId: string }) {
       <div className="mx-auto grid max-w-[1400px] gap-4 p-3 lg:grid-cols-[minmax(0,1fr)_400px]">
         <div className={previewOpen ? "hidden lg:block" : ""}>
           <GuestsPanel api={guestApi} slug={saved?.slug ?? w.slug} couple={`${w.groom_short_en} & ${w.bride_short_en}`} />
+          <WishesPanel api={wishApi} />
 
           <Card title="Couple">
             <Text label="Link slug (domain.com/…)" value={w.slug} onChange={(v) => set("slug", v.toLowerCase().replace(/[^a-z0-9-]/g, "-"))} />

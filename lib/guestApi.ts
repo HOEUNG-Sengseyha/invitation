@@ -42,3 +42,27 @@ export const tokenApi = (sb: SupabaseClient, token: string): GuestApi => ({
   async rename(id, name) { await sb.rpc("m_rename_guest", { p_token: token, p_id: id, p_name: name }); },
   async remove(id) { await sb.rpc("m_delete_guest", { p_token: token, p_id: id }); },
 });
+
+/* ---------------- wishes ---------------- */
+export interface Wish { id: string; author: string; message: string; hidden: boolean; created_at: string }
+export interface WishApi {
+  list(): Promise<{ wishes: Wish[]; error?: string }>;
+  setHidden(id: string, hidden: boolean): Promise<void>;
+  remove(id: string): Promise<void>;
+}
+export const ownerWishApi = (sb: SupabaseClient, weddingId: string): WishApi => ({
+  async list() {
+    const { data, error } = await sb.from("wishes").select("*").eq("wedding_id", weddingId).order("created_at", { ascending: false });
+    return error ? { wishes: [], error: error.message } : { wishes: data as Wish[] };
+  },
+  async setHidden(id, hidden) { await sb.from("wishes").update({ hidden }).eq("id", id); },
+  async remove(id) { await sb.from("wishes").delete().eq("id", id); },
+});
+export const tokenWishApi = (sb: SupabaseClient, token: string): WishApi => ({
+  async list() {
+    const { data, error } = await sb.rpc("m_wishes", { p_token: token });
+    return error ? { wishes: [], error: error.message } : { wishes: (data as Wish[]) ?? [] };
+  },
+  async setHidden(id, hidden) { await sb.rpc("m_wish_hide", { p_token: token, p_id: id, p_hidden: hidden }); },
+  async remove(id) { await sb.rpc("m_wish_delete", { p_token: token, p_id: id }); },
+});
