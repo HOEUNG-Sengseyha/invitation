@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Lang, Wedding } from "@/lib/types";
 import { normalizeWedding } from "@/lib/defaults";
+import { createClient, hasSupabase } from "@/lib/supabase/client";
 import { gsap, ScrollTrigger, setupProgramme, setupReveals } from "@/lib/gsap";
 import { Ctx, dictFor } from "./ctx";
 import Envelope from "./Envelope";
@@ -23,8 +24,12 @@ export default function InvitationApp({ wedding, preview = false }: { wedding: W
   // personalised guest name: ?to= or ?guest=
   useEffect(() => {
     const q = new URLSearchParams(location.search);
-    setGuest((q.get("to") || q.get("guest") || "").trim().slice(0, 120));
-  }, []);
+    const raw = (q.get("to") || q.get("guest") || "").trim().slice(0, 120);
+    setGuest(/^[A-Za-z0-9]{8}$/.test(raw) ? "" : raw); // looks like a short code → wait for lookup
+    if (/^[A-Za-z0-9]{8}$/.test(raw) && !preview && hasSupabase()) {
+      createClient().rpc("guest_open", { p_code: raw }).then(({ data }) => setGuest(typeof data === "string" ? data : raw));
+    }
+  }, [preview]);
 
   // live preview from /admin (iframe + postMessage)
   useEffect(() => {

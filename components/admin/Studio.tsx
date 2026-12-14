@@ -7,6 +7,7 @@ import { DEFAULT_WEDDING, normalizeWedding } from "@/lib/defaults";
 import { PALETTE_KEYS, THEMES } from "@/lib/themes";
 import { removeMedia } from "@/lib/media";
 import type { IconType, Palette, Wedding } from "@/lib/types";
+import GuestsPanel from "./Guests";
 import { DropZone, Hex, ImageField, Text } from "./Fields";
 
 const ICON_TYPES: IconType[] = ["procession", "ring", "haircut", "blessing", "feast"];
@@ -26,8 +27,6 @@ export default function Studio() {
   const [w, setW] = useState<Wedding | null>(null);
   const [saved, setSaved] = useState<Wedding | null>(null);
   const [status, setStatus] = useState("Loading…");
-  const [guest, setGuest] = useState("");
-  const [copied, setCopied] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
   const frame = useRef<HTMLIFrameElement>(null);
   const [frameKey, setFrameKey] = useState(0);
@@ -77,9 +76,6 @@ export default function Studio() {
     if (n.slug !== saved?.slug) setFrameKey((k) => k + 1);
     setTimeout(() => setStatus(""), 2500);
   };
-  const origin = typeof location !== "undefined" ? location.origin : "";
-  const guestLink = `${origin}/${w.slug}${guest.trim() ? `?to=${encodeURIComponent(guest.trim())}` : ""}`;
-  const copy = async () => { await navigator.clipboard.writeText(guestLink); setCopied(true); setTimeout(() => setCopied(false), 1500); };
   const pal = w.palette_json;
   const setPal = (p: Palette) => set("palette_json", p);
   const up = { sb, weddingId: id } as const;
@@ -99,11 +95,7 @@ export default function Studio() {
 
       <div className="mx-auto grid max-w-[1400px] gap-4 p-3 lg:grid-cols-[minmax(0,1fr)_400px]">
         <div className={previewOpen ? "hidden lg:block" : ""}>
-          <Card title="Guest link generator">
-            <Text label="Guest name (e.g. ឯកឧត្តម ឧកញ៉ា …)" value={guest} onChange={setGuest} />
-            <div style={{ fontSize: 12, wordBreak: "break-all", margin: "8px 0", color: "#6b5f48" }}>{guestLink}</div>
-            <button className="btn" onClick={copy}>{copied ? "Copied ✓" : "Copy Personalized Link"}</button>
-          </Card>
+          <GuestsPanel sb={sb} weddingId={id} slug={saved?.slug ?? w.slug} couple={`${w.groom_short_en} & ${w.bride_short_en}`} />
 
           <Card title="Couple">
             <Text label="Link slug (domain.com/…)" value={w.slug} onChange={(v) => set("slug", v.toLowerCase().replace(/[^a-z0-9-]/g, "-"))} />
