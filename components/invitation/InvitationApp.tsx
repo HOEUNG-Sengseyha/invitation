@@ -64,7 +64,7 @@ export default function InvitationApp({ wedding, preview = false }: { wedding: W
   // palette → CSS variables
   const p = w.palette_json;
   const vars = useMemo(
-    () => ({ "--paper": p.paper, "--deep": p.deep, "--foil-start": p.foil_start, "--foil-mid": p.foil_mid, "--foil-end": p.foil_end, "--cream": p.cream, "--accent": p.accent }) as React.CSSProperties,
+    () => ({ "--paper": p.paper, "--deep": p.deep, "--foil-start": p.foil_start, "--foil-mid": p.foil_mid, "--foil-end": p.foil_end, "--cream": p.cream, "--accent": p.accent, "--env": p.envelope || "#6f7f4a" }) as React.CSSProperties,
     [p]
   );
   useEffect(() => {

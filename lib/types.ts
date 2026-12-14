@@ -5,6 +5,7 @@ export interface Palette {
   paper: string; deep: string;
   foil_start: string; foil_mid: string; foil_end: string;
   cream: string; accent: string;
+  envelope?: string; // envelope paper colour (optional → falls back to the theme default)
 }
 export interface LoveStoryItem { image_url: string | null; caption_km: string; caption_en: string }
 export interface ScheduleItem {

@@ -29,7 +29,7 @@ export function dateWords(iso: string, lang: Lang) {
 export const T = {
   km: {
     welcome: "សិរីសួស្តីអាពាហ៍ពិពាហ៍", welcomeEn: "The Wedding Invitation",
-    dear: "គោរពអញ្ជើញ៖", tap: "ចុចដើម្បីបើក",
+    dear: "គោរពអញ្ជើញ៖", tap: "ចុចដើម្បីបើក", tapSeal: "សូមចុចលើត្រា ដើម្បីបើកធៀបការ", invited: "សូមគោរពអញ្ជើញ", where: "ទីកន្លែង",
     day: "ថ្ងៃ", date: "ទី", month: "ខែ", year: "ឆ្នាំ",
     scroll: "អូសចុះក្រោម",
     groomSide: "មាតាបិតាកូនកំលោះ", brideSide: "មាតាបិតាកូនក្រមុំ",
@@ -50,7 +50,7 @@ export const T = {
   },
   en: {
     welcome: "សិរីសួស្តីអាពាហ៍ពិពាហ៍", welcomeEn: "The Wedding Invitation",
-    dear: "Dear", tap: "Tap to open",
+    dear: "Dear", tap: "Tap to open", tapSeal: "Tap the seal to open", invited: "You are cordially invited", where: "Venue",
     day: "Day", date: "Date", month: "Month", year: "Year",
     scroll: "Scroll",
     groomSide: "Parents of the Groom", brideSide: "Parents of the Bride",
@@ -71,3 +71,9 @@ export const T = {
   },
 } as const;
 export type Dict = (typeof T)["km"];
+
+/** "ហឿង សេងសីហា" → "សេងសីហា" (given name; family name comes first in Khmer). */
+export const khGiven = (full: string) => {
+  const parts = (full || "").trim().split(/\s+/);
+  return (parts.length > 1 ? parts.slice(1) : parts).join(" ");
+};

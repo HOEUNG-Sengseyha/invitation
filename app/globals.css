@@ -164,3 +164,16 @@ img { max-width: 100%; }
 .adm .tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
 .adm .tbl th { text-align: left; font-size: 12px; color: #7b6d55; font-weight: 600; padding: 8px 10px; border-bottom: 1px solid #eadfca; white-space: nowrap; }
 .adm .tbl td { padding: 10px; border-bottom: 1px solid #f1e8d6; vertical-align: top; }
+
+/* ---------- Envelope v2: olive paper, trifold card ---------- */
+.paper-env { background-color: var(--env); background-image: var(--tex-grain), var(--tex-fiber); }
+.paper-card { background-color: color-mix(in srgb, var(--env) 60%, var(--deep)); background-image: var(--tex-grain), var(--tex-fiber); }
+.mono-km { width: 15em; height: 10em; }
+.mono-km .mono-g, .mono-km .mono-b { font-size: 1.8em; }
+.mono-km .mono-g { top: 1.3em; left: .6em; }
+.mono-km .mono-b { top: 3.3em; right: 1.2em; bottom: auto; }
+.mono-km .mono-butterfly { top: 1.75em; width: 1.4em; }
+.mono-km .mono-heart { top: 4.4em !important; left: 33% !important; width: .8em !important; }
+.mono-km .mono-line { display: none; }
+.cover-sh .foil, .cover-sh .f-serif, .cover-sh .f-body, .cover-sh .f-moul { filter: drop-shadow(0 1px 6px rgba(0,0,0,.65)); }
+.mono-km .foil { filter: drop-shadow(0 1px 2px rgba(40,30,5,.6)); }

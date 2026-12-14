@@ -171,8 +171,8 @@ export default function Studio({ weddingId }: { weddingId: string }) {
                 <div key={k}>
                   <label>{k}</label>
                   <div className="flex gap-2">
-                    <input type="color" value={pal[k]} onChange={(e) => setPal({ ...pal, [k]: e.target.value })} style={{ width: 44, height: 38, padding: 0, border: 0, background: "none" }} />
-                    <Hex value={pal[k]} onChange={(v) => setPal({ ...pal, [k]: v })} />
+                    <input type="color" value={pal[k] ?? "#6f7f4a"} onChange={(e) => setPal({ ...pal, [k]: e.target.value })} style={{ width: 44, height: 38, padding: 0, border: 0, background: "none" }} />
+                    <Hex value={pal[k] ?? "#6f7f4a"} onChange={(v) => setPal({ ...pal, [k]: v })} />
                   </div>
                 </div>
               ))}
