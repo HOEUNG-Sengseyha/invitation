@@ -3,11 +3,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
-import { DEFAULT_WEDDING, normalizeWedding } from "@/lib/defaults";
+import { normalizeWedding } from "@/lib/defaults";
 import { PALETTE_KEYS, THEMES } from "@/lib/themes";
 import { removeMedia } from "@/lib/media";
 import type { IconType, Palette, Wedding } from "@/lib/types";
 import GuestsPanel from "./Guests";
+import { ownerApi } from "@/lib/guestApi";
 import { DropZone, Hex, ImageField, Text } from "./Fields";
 
 const ICON_TYPES: IconType[] = ["procession", "ring", "haircut", "blessing", "feast"];
@@ -21,13 +22,14 @@ const toLocal = (iso: string) => {
 const fromLocal = (v: string) => (v ? new Date(`${v}:00+07:00`).toISOString() : "");
 const move = <T,>(a: T[], i: number, d: number) => { const b = [...a], j = i + d; if (j < 0 || j >= b.length) return a; [b[i], b[j]] = [b[j], b[i]]; return b; };
 
-export default function Studio() {
+export default function Studio({ weddingId }: { weddingId: string }) {
   const router = useRouter();
   const sb = useMemo<SupabaseClient>(() => createClient(), []);
   const [w, setW] = useState<Wedding | null>(null);
   const [saved, setSaved] = useState<Wedding | null>(null);
   const [status, setStatus] = useState("Loading…");
   const [previewOpen, setPreviewOpen] = useState(false);
+  const guestApi = useMemo(() => ownerApi(sb, weddingId), [sb, weddingId]);
   const frame = useRef<HTMLIFrameElement>(null);
   const [frameKey, setFrameKey] = useState(0);
 
@@ -36,21 +38,13 @@ export default function Studio() {
     (async () => {
       const { data: u } = await sb.auth.getUser();
       if (!u.user) return router.replace("/login");
-      const { data, error } = await sb.from("weddings").select("*").eq("user_id", u.user.id).limit(1).maybeSingle();
-      if (error) return setStatus("Error: " + error.message + " — did you run the SQL migration?");
-      let row = data;
-      if (!row) {
-        const base: any = { ...DEFAULT_WEDDING, user_id: u.user.id };
-        delete base.id;
-        let ins = await sb.from("weddings").insert(base).select().single();
-        if (ins.error?.code === "23505") ins = await sb.from("weddings").insert({ ...base, slug: `${base.slug}-${Math.random().toString(36).slice(2, 6)}` }).select().single();
-        if (ins.error) return setStatus("Error: " + ins.error.message);
-        row = ins.data;
-      }
+      const { data: row, error } = await sb.from("weddings").select("*").eq("id", weddingId).maybeSingle();
+      if (error) return setStatus("Error: " + error.message);
+      if (!row) return setStatus("Invitation not found (or it belongs to another account).");
       const n = normalizeWedding(row);
       setW(n); setSaved(n); setStatus("");
     })();
-  }, [sb, router]);
+  }, [sb, router, weddingId]);
 
   const set = useCallback(<K extends keyof Wedding>(k: K, v: Wedding[K]) => setW((p) => (p ? { ...p, [k]: v } : p)), []);
   const dirty = JSON.stringify(w) !== JSON.stringify(saved);
@@ -84,18 +78,18 @@ export default function Studio() {
 
   return (
     <div className="adm">
-      <header style={{ position: "sticky", top: 0, zIndex: 20, background: "#2a241a", color: "#fff", padding: "10px 14px", display: "flex", gap: 10, alignItems: "center" }}>
-        <b style={{ flex: 1 }}>Wedding Studio</b>
-        <span style={{ fontSize: 12, opacity: 0.85 }}>{status || (dirty ? "Unsaved changes" : "")}</span>
+      <header style={{ position: "sticky", top: 0, zIndex: 20, background: "#fffdf8", borderBottom: "1px solid #eadfca", padding: "10px 14px", display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+        <a className="btn ghost" href="/admin">← Dashboard</a><b style={{ flex: 1 }}>{w.groom_short_en} &amp; {w.bride_short_en}</b>
+        <span style={{ fontSize: 12, color: "#7a5c26" }}>{status || (dirty ? "Unsaved changes" : "")}</span>
         <button className="btn lg:hidden" style={{ padding: ".4em 1em" }} onClick={() => setPreviewOpen((o) => !o)}>{previewOpen ? "Edit" : "Preview"}</button>
-        <a className="btn ghost" style={{ color: "#fff" }} href={`/${w.slug}`} target="_blank">Open</a>
+        <a className="btn ghost" href={`/i/${w.slug}`} target="_blank">View</a>
         <button className="btn" onClick={save} disabled={!dirty}>Save</button>
-        <button className="btn ghost" style={{ color: "#fff" }} onClick={async () => { await sb.auth.signOut(); router.replace("/login"); }}>Sign out</button>
+        
       </header>
 
       <div className="mx-auto grid max-w-[1400px] gap-4 p-3 lg:grid-cols-[minmax(0,1fr)_400px]">
         <div className={previewOpen ? "hidden lg:block" : ""}>
-          <GuestsPanel sb={sb} weddingId={id} slug={saved?.slug ?? w.slug} couple={`${w.groom_short_en} & ${w.bride_short_en}`} />
+          <GuestsPanel api={guestApi} slug={saved?.slug ?? w.slug} couple={`${w.groom_short_en} & ${w.bride_short_en}`} />
 
           <Card title="Couple">
             <Text label="Link slug (domain.com/…)" value={w.slug} onChange={(v) => set("slug", v.toLowerCase().replace(/[^a-z0-9-]/g, "-"))} />
