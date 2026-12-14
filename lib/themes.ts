@@ -1,0 +1,9 @@
+import type { Palette } from "./types";
+
+export const THEMES: { id: string; name: string; palette: Palette }[] = [
+  { id: "ivory", name: "Ivory & Champagne", palette: { paper: "#efe6d2", deep: "#3b3326", foil_start: "#a38b5b", foil_mid: "#d8c49a", foil_end: "#f7efdc", cream: "#fffaf0", accent: "#7c8b6a" } },
+  { id: "olive", name: "Olive & Gold", palette: { paper: "#e6e2cc", deep: "#262b1b", foil_start: "#9a7b2f", foil_mid: "#d4b25a", foil_end: "#f6e6a8", cream: "#f8f5e4", accent: "#6b7a3c" } },
+  { id: "rose", name: "Cream & Rose Gold", palette: { paper: "#f3e4dc", deep: "#40282a", foil_start: "#b0766a", foil_mid: "#e0aa9a", foil_end: "#fbe6dc", cream: "#fff6f1", accent: "#b9808a" } },
+  { id: "navy", name: "Royal Navy & Silver", palette: { paper: "#dfe3ea", deep: "#101a33", foil_start: "#7f8aa0", foil_mid: "#c3cad8", foil_end: "#f4f6fa", cream: "#f6f8fc", accent: "#4a5f94" } },
+];
+export const PALETTE_KEYS: (keyof Palette)[] = ["paper", "deep", "foil_start", "foil_mid", "foil_end", "cream", "accent"];
