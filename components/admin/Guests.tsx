@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-interface Guest { id: string; name: string; code: string; opened_at: string | null; open_count: number; created_at: string }
+interface Guest { id: string; name: string; code: string; opened_at: string | null; open_count: number; created_at: string; rsvp: "coming" | "declined" | null; party_size: number }
 
 const DEFAULT_MSG = "សូមគោរពអញ្ជើញ {name}\nចូលរួមជាភ្ញៀវកិត្តិយស ក្នុងពិធីអាពាហ៍ពិពាហ៍របស់ {couple} 🙏\n\nសូមចុចតំណខាងក្រោម ដើម្បីមើលសំបុត្រអញ្ជើញ៖\n{link}";
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789"; // no look-alikes
@@ -22,7 +22,7 @@ export default function GuestsPanel({ sb, weddingId, slug, couple }: { sb: Supab
 
   const load = useCallback(async () => {
     const { data, error } = await sb.from("guests").select("*").eq("wedding_id", weddingId).order("created_at");
-    if (error) setNote(error.message.includes("guests") ? "Run supabase/migrations/002_guests.sql in the SQL Editor first." : error.message);
+    if (error) setNote(error.message.includes("guests") ? "Run supabase/migrations/002_guests.sql in the SQL Editor first." : error.message.includes("rsvp") ? "Run supabase/migrations/003_rsvp.sql in the SQL Editor." : error.message);
     else setGuests(data as Guest[]);
   }, [sb, weddingId]);
   useEffect(() => { load(); }, [load]);
@@ -52,20 +52,24 @@ export default function GuestsPanel({ sb, weddingId, slug, couple }: { sb: Supab
   const share = async (g: Guest) => { if (navigator.share) { try { await navigator.share({ text: text(g) }); } catch {} } else copy(text(g), "Message copied"); };
   const mobile = typeof navigator !== "undefined" && /Android|iPhone|iPad/i.test(navigator.userAgent);
   const download = () => {
-    const csv = "name,link,opened\n" + guests.map((g) => `"${g.name.replace(/"/g, '""')}",${link(g)},${g.opened_at ? "yes" : "no"}`).join("\n");
+    const csv = "name,link,opened,rsvp,people\n" + guests.map((g) => `"${g.name.replace(/"/g, '""')}",${link(g)},${g.opened_at ? "yes" : "no"},${g.rsvp ?? ""},${g.rsvp === "coming" ? g.party_size : ""}`).join("\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
     a.download = "guests.csv"; a.click();
   };
 
   const opened = guests.filter((g) => g.opened_at).length;
-  const shown = useMemo(() => guests.filter((g) => g.name.toLowerCase().includes(q.toLowerCase()) && (filter === "all" || (filter === "opened") === !!g.opened_at)), [guests, q, filter]);
+  const coming = guests.filter((g) => g.rsvp === "coming");
+  const people = coming.reduce((n, g) => n + g.party_size, 0);
+  const declined = guests.filter((g) => g.rsvp === "declined").length;
+  const noReply = guests.filter((g) => !g.rsvp).length;
+  const shown = useMemo(() => guests.filter((g) => g.name.toLowerCase().includes(q.toLowerCase()) && (filter === "all" || (filter === "opened" ? !!g.opened_at : filter === "not" ? !g.opened_at : filter === "noreply" ? !g.rsvp : g.rsvp === filter))), [guests, q, filter]);
 
   return (
     <section className="card">
       <h2>Guest links</h2>
-      <div className="grid grid-cols-3 gap-2" style={{ marginBottom: 12 }}>
-        {[[guests.length, "Guests"], [opened, "Opened link"], [guests.length - opened, "Not opened"]].map(([n, l]) => (
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-5" style={{ marginBottom: 12 }}>
+        {[[guests.length, "Guests"], [opened, "Opened link"], [coming.length, `Coming (${people} people)`], [declined, "Can't come"], [noReply, "No reply"]].map(([n, l]) => (
           <div key={l as string} style={{ border: "1px solid #e6dcc3", borderRadius: 12, padding: "8px 12px" }}>
             <div style={{ fontSize: 22, fontWeight: 700 }}>{n}</div><div style={{ fontSize: 12, color: "#6b5f48" }}>{l}</div>
           </div>
@@ -91,13 +95,14 @@ export default function GuestsPanel({ sb, weddingId, slug, couple }: { sb: Supab
       </div>
       <div className="grid2" style={{ marginTop: 6 }}>
         <input type="text" placeholder="Search a name" value={q} onChange={(e) => setQ(e.target.value)} />
-        <select value={filter} onChange={(e) => setFilter(e.target.value)}><option value="all">All</option><option value="opened">Opened</option><option value="not">Not opened</option></select>
+        <select value={filter} onChange={(e) => setFilter(e.target.value)}><option value="all">All</option><option value="opened">Opened</option><option value="not">Not opened</option><option value="coming">Coming</option><option value="declined">{"Can't come"}</option><option value="noreply">No reply</option></select>
       </div>
       {shown.map((g, i) => (
         <div key={g.id} style={{ border: "1px solid #e6dcc3", borderRadius: 12, padding: 12, marginTop: 10 }}>
           <div style={{ display: "flex", gap: 8, alignItems: "baseline", flexWrap: "wrap" }}>
             <span style={{ color: "#999", fontSize: 12 }}>{i + 1}</span><b>{g.name}</b>
             <span style={{ fontSize: 11, padding: "1px 8px", borderRadius: 99, background: g.opened_at ? "#dff3e2" : "#f1e8dc" }}>{g.opened_at ? `Opened ×${g.open_count}` : "Not opened yet"}</span>
+            <span style={{ fontSize: 11, padding: "1px 8px", borderRadius: 99, background: g.rsvp === "coming" ? "#cfeccf" : g.rsvp === "declined" ? "#f7d7d7" : "#f1e8dc" }}>{g.rsvp === "coming" ? `Coming · ${g.party_size}` : g.rsvp === "declined" ? "Can't come" : "No reply"}</span>
           </div>
           <div style={{ fontFamily: "monospace", fontSize: 12, wordBreak: "break-all", margin: "6px 0" }}>{`${typeof location !== "undefined" ? location.origin : ""}/i/${slug}?to=${g.code}`}</div>
           <div className="flex flex-wrap gap-2">

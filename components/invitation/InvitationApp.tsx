@@ -4,17 +4,20 @@ import type { Lang, Wedding } from "@/lib/types";
 import { normalizeWedding } from "@/lib/defaults";
 import { createClient, hasSupabase } from "@/lib/supabase/client";
 import { gsap, ScrollTrigger, setupProgramme, setupReveals } from "@/lib/gsap";
-import { Ctx, dictFor } from "./ctx";
+import { Ctx, dictFor, type Rsvp } from "./ctx";
 import Envelope from "./Envelope";
 import Cover from "./Cover";
 import TopBar from "./TopBar";
 import { FormalInvitation, Couple, Countdown, Programme } from "./Sections1";
 import { LoveStory, Candle, Gallery, Venue, Gift, ThankYou } from "./Sections2";
+import RsvpSection from "./Rsvp";
 
 export default function InvitationApp({ wedding, preview = false }: { wedding: Wedding; preview?: boolean }) {
   const [w, setW] = useState(wedding);
   const [lang, setLang] = useState<Lang>("km");
   const [guest, setGuest] = useState("");
+  const [code, setCode] = useState("");
+  const [rsvp, setRsvp] = useState<Rsvp | null>(null);
   const [opened, setOpened] = useState(preview);
   const [showEnv, setShowEnv] = useState(!preview);
   const [muted, setMuted] = useState(false);
@@ -25,9 +28,15 @@ export default function InvitationApp({ wedding, preview = false }: { wedding: W
   useEffect(() => {
     const q = new URLSearchParams(location.search);
     const raw = (q.get("to") || q.get("guest") || "").trim().slice(0, 120);
-    setGuest(/^[A-Za-z0-9]{8}$/.test(raw) ? "" : raw); // looks like a short code → wait for lookup
-    if (/^[A-Za-z0-9]{8}$/.test(raw) && !preview && hasSupabase()) {
-      createClient().rpc("guest_open", { p_code: raw }).then(({ data }) => setGuest(typeof data === "string" ? data : raw));
+    const isCode = /^[A-Za-z0-9]{8}$/.test(raw);
+    setGuest(isCode ? "" : raw); // looks like a short code → wait for lookup
+    if (isCode && !preview && hasSupabase()) {
+      createClient().rpc("guest_open", { p_code: raw }).then(({ data }) => {
+        const d = data as { name?: string; rsvp?: "coming" | "declined" | null; party?: number } | null;
+        if (d && typeof d === "object") {
+          setCode(raw); setGuest(d.name || ""); if (d.rsvp) setRsvp({ status: d.rsvp, party: d.party || 1 });
+        } else setGuest(raw);
+      });
     }
   }, [preview]);
 
@@ -101,7 +110,7 @@ export default function InvitationApp({ wedding, preview = false }: { wedding: W
     return () => document.removeEventListener("visibilitychange", on);
   }, [muted, opened, w.music_url]);
 
-  const ctx = useMemo(() => ({ w, lang, t: dictFor(lang), guest, setLang }), [w, lang, guest]);
+  const ctx = useMemo(() => ({ w, lang, t: dictFor(lang), guest, setLang, code, preview, rsvp, setRsvp }), [w, lang, guest, code, preview, rsvp]);
 
   return (
     <Ctx.Provider value={ctx}>
@@ -118,6 +127,7 @@ export default function InvitationApp({ wedding, preview = false }: { wedding: W
           <Candle />
           <Gallery />
           <Venue />
+          <RsvpSection />
           <Gift />
           <ThankYou />
         </main>

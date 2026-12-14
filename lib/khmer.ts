@@ -44,6 +44,8 @@ export const T = {
     gift: "ចំណងដៃ", giftNote: "ការចូលរួមរបស់លោកអ្នក គឺជាកិត្តិយសដ៏ធំបំផុតសម្រាប់យើងខ្ញុំ", saveQr: "រក្សាទុករូប QR",
     thanks: "សូមអរគុណ", share: "ចែករំលែក", copy: "ចម្លងតំណ", copied: "បានចម្លង!",
     music: "តន្ត្រី", lang: "EN",
+    rsvpTitle: "ឆ្លើយតបការអញ្ជើញ", rsvpAsk: "តើលោកអ្នកអាចចូលរួមបានទេ?", coming: "ខ្ញុំនឹងចូលរួម", declined: "សូមអភ័យទោស មិនអាចចូលរួមបាន",
+    people: "ចំនួនអ្នកចូលរួម", send: "បញ្ជូន", sending: "កំពុងបញ្ជូន…", rsvpYes: "សូមអរគុណ! យើងរង់ចាំជួបលោកអ្នក 🙏", rsvpNo: "សូមអរគុណដែលបានជូនដំណឹង។ យើងសូមអរគុណចំពោះក្តីគោរព 🙏", rsvpChange: "ផ្លាស់ប្តូរចម្លើយ", rsvpErr: "មានបញ្ហា សូមព្យាយាមម្តងទៀត",
   },
   en: {
     welcome: "សិរីសួស្តីអាពាហ៍ពិពាហ៍", welcomeEn: "The Wedding Invitation",
@@ -62,6 +64,8 @@ export const T = {
     gift: "Wedding Gift", giftNote: "Your presence is the greatest gift of all", saveQr: "Save QR Image",
     thanks: "Thank You", share: "Share", copy: "Copy link", copied: "Copied!",
     music: "Music", lang: "ខ្មែរ",
+    rsvpTitle: "RSVP", rsvpAsk: "Will you be able to join us?", coming: "I'll be there", declined: "Sorry, I can't make it",
+    people: "Number of guests", send: "Send", sending: "Sending…", rsvpYes: "Thank you! We can't wait to see you 🙏", rsvpNo: "Thank you for letting us know. You will be missed 🙏", rsvpChange: "Change my answer", rsvpErr: "Something went wrong, please try again",
   },
 } as const;
 export type Dict = (typeof T)["km"];
