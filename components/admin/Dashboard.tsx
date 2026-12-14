@@ -20,6 +20,7 @@ export default function Dashboard() {
   const [list, setList] = useState<Wedding[] | null>(null);
   const [guests, setGuests] = useState<GRow[]>([]);
   const [tokens, setTokens] = useState<Record<string, string>>({});
+  const [isAdmin, setIsAdmin] = useState(false);
   const [err, setErr] = useState("");
   const [note, setNote] = useState("");
   const [creating, setCreating] = useState(false);
@@ -40,7 +41,7 @@ export default function Dashboard() {
     setGuests((g.data as GRow[]) ?? []);
     setTokens(Object.fromEntries(((s.data as { wedding_id: string; manage_token: string }[]) ?? []).map((x) => [x.wedding_id, x.manage_token])));
   }, [sb, router]);
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { load(); sb.rpc("is_platform_admin").then(({ data }) => setIsAdmin(data === true)); }, [load, sb]);
 
   const flash = (s: string) => { setNote(s); setTimeout(() => setNote(""), 2000); };
   const set = (k: string, v: string) => setF((p) => {
@@ -87,7 +88,7 @@ export default function Dashboard() {
       <div className="mx-auto max-w-[1100px] px-4 pb-20">
         <header className="flex items-center justify-between gap-3 py-5">
           <div className="brand"><i />Wedding<b>Studio</b></div>
-          <div className="flex items-center gap-3"><span className="muted hidden sm:inline">{email}</span><button className="btn ghost" onClick={signOut}>Sign out</button></div>
+          <div className="flex items-center gap-3">{isAdmin && <a className="btn ghost" href="/admin/platform">Platform report</a>}<span className="muted hidden sm:inline">{email}</span><button className="btn ghost" onClick={signOut}>Sign out</button></div>
         </header>
 
         <div className="flex flex-wrap items-end justify-between gap-3">
