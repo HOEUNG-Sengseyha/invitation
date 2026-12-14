@@ -51,7 +51,7 @@ img { max-width: 100%; }
 
 /* ---------- Materials ---------- */
 .paper { background-color: var(--paper); background-image: var(--tex-grain), var(--tex-fiber); }
-.paper-cream { background-color: var(--cream); background-image: var(--tex-grain), var(--tex-fiber); }
+.paper-cream { background-color: var(--cream); background-image: url(/kit/textures/paper-lining.webp); background-size: 320px; background-blend-mode: multiply; }
 .paper-dark { background-color: color-mix(in srgb, var(--paper) 78%, #000); background-image: var(--tex-grain), var(--tex-fiber); }
 .deboss { filter: drop-shadow(0 1px 0 rgba(255,255,255,.55)) drop-shadow(0 -1px 0 rgba(60,45,20,.28)); }
 
@@ -166,8 +166,8 @@ img { max-width: 100%; }
 .adm .tbl td { padding: 10px; border-bottom: 1px solid #f1e8d6; vertical-align: top; }
 
 /* ---------- Envelope v2: olive paper, trifold card ---------- */
-.paper-env { background-color: var(--env); background-image: var(--tex-grain), var(--tex-fiber); }
-.paper-card { background-color: color-mix(in srgb, var(--env) 60%, var(--deep)); background-image: var(--tex-grain), var(--tex-fiber); }
+.paper-env { background-color: var(--env); background-image: url(/kit/textures/paper-olive.webp); background-size: 320px; background-blend-mode: normal; }
+.paper-card { background-color: color-mix(in srgb, var(--env) 85%, var(--deep)); background-image: url(/kit/textures/paper-olive.webp); background-size: 320px; background-blend-mode: soft-light; }
 .mono-km { width: 15em; height: 10em; }
 .mono-km .mono-g, .mono-km .mono-b { font-size: 1.8em; }
 .mono-km .mono-g { top: 1.3em; left: .6em; }
