@@ -103,7 +103,6 @@ export default function VelvetEntry({ onOpenStart, onDone }: { onOpenStart: () =
               <div className="vf-laceinner">
                 <Crest className="vf-lcrest" />
                 <div className="km f-moulpali vf-inv">{t.invited}</div>
-                {guest && <div className="km f-moul vf-guest">{guest}</div>}
                 <div className="vf-n f-script">{A}</div>
                 <div className="vf-amp f-serif">&amp;</div>
                 <div className="vf-n f-script">{B}</div>
