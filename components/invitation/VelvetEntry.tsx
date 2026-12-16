@@ -103,9 +103,15 @@ export default function VelvetEntry({ onOpenStart, onDone }: { onOpenStart: () =
               <div className="vf-laceinner">
                 <Crest className="vf-lcrest" />
                 <div className="km f-moulpali vf-inv">{t.invited}</div>
-                <div className="vf-n f-script">{A}</div>
-                <div className="vf-amp f-serif">&amp;</div>
-                <div className="vf-n f-script">{B}</div>
+                {guest ? (
+                  <div className="vf-gname km f-moulpali">{guest}</div>
+                ) : (
+                  <>
+                    <div className="vf-n f-script">{A}</div>
+                    <div className="vf-amp f-serif">&amp;</div>
+                    <div className="vf-n f-script">{B}</div>
+                  </>
+                )}
                 <div className="vf-date f-serif">{dateStr}</div>
               </div>
             </div>
@@ -113,9 +119,6 @@ export default function VelvetEntry({ onOpenStart, onDone }: { onOpenStart: () =
         </div>
 
         <div ref={hint} className="vf-under">
-          {guest && (
-            <div className="vf-plate"><small><span className="km">{t.dear.replace("៖", "")}</span> <i>Dear</i></small><b className="km f-moulpali">{guest}</b></div>
-          )}
           <button className="vf-open" onClick={(e) => { e.stopPropagation(); openBook(); }}><b className="km">{lang === "km" ? "បើកធៀប" : "Open"}</b> · <span className="f-serif">Open Invitation</span></button>
           <div className="vf-sub km">{lang === "km" ? "ចុចប៊ូតុង · សូមបើកសំឡេង" : "Tap the button · turn the sound on"}</div>
         </div>

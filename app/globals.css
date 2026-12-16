@@ -329,3 +329,4 @@ img { max-width: 100%; }
 
 .vf-orc { position: absolute; right: 0; bottom: 0; width: clamp(90px, 15vw, 230px); pointer-events: none; user-select: none; filter: drop-shadow(0 8px 10px rgba(0,0,0,.5)); }
 .vf-vine { user-select: none; }
+.vf-cardwrap .vf-gname { font-size: clamp(26px, 8vw, 38px); line-height: 1.7; color: #5b4631; margin: 6% 0 2%; text-wrap: balance; }
