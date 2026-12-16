@@ -6,6 +6,7 @@ import { createClient, hasSupabase } from "@/lib/supabase/client";
 import { gsap, ScrollTrigger, setupProgramme, setupReveals } from "@/lib/gsap";
 import { Ctx, dictFor, type Rsvp } from "./ctx";
 import Envelope from "./Envelope";
+import VelvetEntry from "./VelvetEntry";
 import Cover from "./Cover";
 import TopBar from "./TopBar";
 import { FormalInvitation, Couple, Countdown, Programme } from "./Sections1";
@@ -115,7 +116,7 @@ export default function InvitationApp({ wedding, preview = false }: { wedding: W
 
   return (
     <Ctx.Provider value={ctx}>
-      <div className={lang === "km" ? "" : "lang-en"} style={{ ...vars, background: "var(--deep)", minHeight: "100svh" }}>
+      <div className={`${lang === "km" ? "" : "lang-en"} ${w.palette_json.tpl === "velvet" ? "tpl-velvet" : ""}`} style={{ ...vars, background: "var(--deep)", minHeight: "100svh" }}>
         {w.music_url && <audio ref={audio} src={w.music_url} loop preload="auto" />}
         <TopBar visible={opened} muted={muted} hasMusic={!!w.music_url} onToggleMusic={toggleMusic} />
         <main ref={main}>
@@ -134,7 +135,7 @@ export default function InvitationApp({ wedding, preview = false }: { wedding: W
           <Gift />
           <ThankYou />
         </main>
-        {showEnv && <Envelope onOpenStart={() => { startMusic(); }} onDone={() => { setOpened(true); setShowEnv(false); }} />}
+        {showEnv && (w.palette_json.tpl === "velvet" ? <VelvetEntry onOpenStart={() => { startMusic(); }} onDone={() => { setOpened(true); setShowEnv(false); }} /> : <Envelope onOpenStart={() => { startMusic(); }} onDone={() => { setOpened(true); setShowEnv(false); }} />)}
       </div>
     </Ctx.Provider>
   );

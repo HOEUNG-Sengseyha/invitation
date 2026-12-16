@@ -36,7 +36,7 @@ export function LoveStory() {
   }, [w.love_story_json.length]);
 
   return (
-    <section ref={sec} className="section" style={{ padding: "clamp(72px,12vw,110px) 0", minHeight: "100svh", justifyContent: "center", background: "linear-gradient(180deg, #f6e9c8, #efdcae)" }}>
+    <section ref={sec} className="section story-sec" style={{ padding: "clamp(72px,12vw,110px) 0", minHeight: "100svh", justifyContent: "center", background: "linear-gradient(180deg, #f6e9c8, #efdcae)" }}>
       <div ref={dusk} className="absolute inset-0" style={{ opacity: 0, background: "linear-gradient(180deg, #3a2748 0%, #6a3b4e 55%, #c2724f 120%)" }} />
       <div ref={head} style={{ color: "var(--deep)", position: "relative", zIndex: 2 }} className="w-full">
         <SectionTitle light>{t.story}</SectionTitle>
