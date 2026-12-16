@@ -29,7 +29,9 @@ export default function VelvetEntry({ onOpenStart, onDone }: { onOpenStart: () =
   const hint = useRef<HTMLDivElement>(null);
   const [stage, setStage] = useState<"cover" | "card">("cover");
   const busy = useRef(false);
-  const A = cap(w.groom_short_en), B = cap(w.bride_short_en);
+  // Latin names for the book cover: the short field if it is Latin, else the last word of the English full name (e.g. "HOEUNG SENGSEYHA" → "Sengseyha").
+  const latin = (short: string, full: string) => (/[A-Za-z]/.test(short) ? cap(short) : cap((full || "").trim().split(/\s+/).pop() || ""));
+  const A = latin(w.groom_short_en, w.groom_name_en), B = latin(w.bride_short_en, w.bride_name_en);
   const dp = dateParts(w.wedding_date_iso);
   const dateStr = [pad2(dp.day), pad2(dp.month + 1), String(dp.year)].map((x) => num(x, lang)).join(" · ");
 
@@ -119,6 +121,9 @@ export default function VelvetEntry({ onOpenStart, onDone }: { onOpenStart: () =
         </div>
 
         <div ref={hint} className="vf-under">
+          {guest && (
+            <div className="vf-plate"><small><span className="km">{t.dear.replace("៖", "")}</span> <i>Dear</i></small><b className="km f-moulpali">{guest}</b></div>
+          )}
           <button className="vf-open" onClick={(e) => { e.stopPropagation(); openBook(); }}><b className="km">{lang === "km" ? "បើកធៀប" : "Open"}</b> · <span className="f-serif">Open Invitation</span></button>
           <div className="vf-sub km">{lang === "km" ? "ចុចប៊ូតុង · សូមបើកសំឡេង" : "Tap the button · turn the sound on"}</div>
         </div>
