@@ -191,7 +191,7 @@ export default function Studio({ weddingId }: { weddingId: string }) {
           <Card title="Key photos">
             <div className="grid2">
               <ImageField {...up} label="Envelope background" url={w.envelope_bg_url} onChange={(u) => set("envelope_bg_url", u)} />
-              <PosImageField {...up} label="Cover hero photo, drag to reposition (also link preview)" aspect="760/925" url={w.cover_photo_url} pos={pp("cover")} onChange={(u, p) => setPhoto("cover_photo_url", "cover", u, p)} />
+              <PosImageField {...up} label="Cover hero photo, drag to reposition (also link preview)" aspect="555/712" url={w.cover_photo_url} pos={pp("cover")} onChange={(u, p) => setPhoto("cover_photo_url", "cover", u, p)} />
               <PosImageField {...up} label="Arched invitation photo, drag to reposition" aspect="3/4" url={w.arch_photo_url} pos={pp("arch")} onChange={(u, p) => setPhoto("arch_photo_url", "arch", u, p)} />
               <ImageField {...up} label="Couple portrait" url={w.couple_photo_url} onChange={(u) => set("couple_photo_url", u)} />
               <PosImageField {...up} label="Candlelight photo, drag to reposition" aspect="3/4" url={w.candlelight_photo_url} pos={pp("candle")} onChange={(u, p) => setPhoto("candlelight_photo_url", "candle", u, p)} />
