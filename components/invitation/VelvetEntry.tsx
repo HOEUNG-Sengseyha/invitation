@@ -13,9 +13,7 @@ function Medallion({ a, b }: { a: string; b: string }) {
   return (
     <div className="vf-medal">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/kit/monogram-frame.webp" alt="" draggable={false} />
-      <span className="vf-ini vf-ini-a foil f-script">{a}</span>
-      <span className="vf-ini vf-ini-b foil f-script">{b}</span>
+      <img src="/kit/monogram-sk.webp" alt={`${a} ${b}`} draggable={false} />
     </div>
   );
 }
@@ -114,7 +112,8 @@ export default function VelvetEntry({ onOpenStart, onDone }: { onOpenStart: () =
 
           {/* lace card on a brass clip */}
           <div className="vf-cardpos"><div ref={card} className="vf-cardwrap" aria-hidden={stage !== "card"}>
-            <div className="vf-clip" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="vf-laceimg" src="/img/lace-card.webp" alt="" draggable={false} />
             <div className="vf-lace">
               <div className="vf-laceinner">
                 <Crest className="vf-lcrest" />

@@ -21,7 +21,15 @@ export function FormalInvitation() {
   const parent = (f: string, m: string) => [`${t.mr} ${f}`, `${t.mrs} ${m}`];
   return (
     <section className="section paper" style={{ color: "var(--deep)" }}>
-      <Corners inset={12} size={70} />
+      {w.palette_json.tpl === "velvet" ? (
+        <div className="pointer-events-none absolute inset-0 select-none" aria-hidden>
+          {/* eslint-disable @next/next/no-img-element */}
+          <img className="vgc vgc-tl" src="/img/corner-gold.webp" alt="" draggable={false} />
+          <img className="vgc vgc-tr" src="/img/corner-gold.webp" alt="" draggable={false} />
+          <img className="vgc vgc-bl" src="/img/corner-gold.webp" alt="" draggable={false} />
+          <img className="vgc vgc-br" src="/img/corner-gold.webp" alt="" draggable={false} />
+        </div>
+      ) : <Corners inset={12} size={70} />}
       <div className="section-inner">
         <Crest style={{ width: 60, margin: "0 auto", color: "var(--foil-start)" }} />
         <SectionTitle light>{w.invitation_title_km}</SectionTitle>
@@ -63,6 +71,21 @@ function Scallop({ url, pos, label, name, en }: { url: string | null; pos: strin
     const a = (i / n) * Math.PI * 2;
     return <circle key={i} cx={cx + rx * Math.cos(a)} cy={cy + ry * Math.sin(a)} r={7.4} />;
   });
+  const { w } = useInvite();
+  if (w.palette_json.tpl === "velvet") {
+    return (
+      <div data-pop className="flex flex-col items-center">
+        <div className="relative" style={{ width: "min(42vw, 230px)", aspectRatio: "1068 / 1401" }}>
+          <Photo url={url} className="absolute" style={{ inset: "11% 13%", borderRadius: "50%", backgroundSize: url ? "190% auto" : undefined, backgroundPosition: url ? `${pos} 30%` : undefined, backgroundRepeat: "no-repeat" }} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/img/oval-ring.webp" alt="" draggable={false} className="pointer-events-none absolute inset-0 h-full w-full select-none" />
+        </div>
+        <div className="km f-body mt-3" style={{ fontSize: 12, opacity: 0.75 }}>{label}</div>
+        <div className="km f-moul" style={{ fontSize: "clamp(14px, 4.2vw, 18px)" }}><span className="foil foil-l">{name}</span></div>
+        <div className="f-serif" style={{ fontSize: 13, letterSpacing: ".16em", textTransform: "uppercase" }}>{en}</div>
+      </div>
+    );
+  }
   return (
     <div data-pop className="flex flex-col items-center">
       <div className="relative" style={{ width: "min(40vw, 220px)", aspectRatio: "200 / 250" }}>

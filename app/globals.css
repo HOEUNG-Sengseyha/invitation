@@ -295,7 +295,7 @@ img { max-width: 100%; }
 .vh { position: relative; min-height: 100svh; overflow: hidden; display: flex; flex-direction: column; align-items: center; padding: 56px 0 56px; color: #f3e9d2;
   background: radial-gradient(90% 55% at 50% 12%, rgba(130,90,55,.28), transparent 70%), linear-gradient(180deg, #2a1a12, #1f130c); }
 .vh-frame { position: relative; width: min(92vw, 430px); aspect-ratio: 1; flex: none; }
-.vh-photo { position: absolute; inset: 0; clip-path: ellipse(30.5% 27.5% at 50% 53%); }
+.vh-photo { position: absolute; inset: 0; clip-path: ellipse(27.5% 23.8% at 52.5% 53.2%); }
 .vh-ring { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 10px 18px rgba(0,0,0,.55)); pointer-events: none; }
 .vh-vine { position: absolute; left: 0; top: 0; width: clamp(40px, 12vw, 80px); pointer-events: none; transform-origin: 50% 0; animation: vf-sway 6s ease-in-out infinite; }
 .vh-bq { position: absolute; left: -2%; top: 3%; width: min(38vw, 190px); pointer-events: none; }
@@ -309,3 +309,20 @@ img { max-width: 100%; }
 .vh-when > div { padding: 6px 18px; border-top: 1px solid rgba(216,190,139,.5); border-bottom: 1px solid rgba(216,190,139,.5); font-size: 14px; line-height: 1.8; }
 .vh-when b { font-size: clamp(46px, 14vw, 64px); font-weight: 500; line-height: 1; color: #f6ead0; }
 .vh-time { margin-top: 12px; font-size: 14px; line-height: 2; opacity: .9; }
+
+/* ── Velvet: user-supplied artwork (all frames are fixed overlays: not draggable, no pointer events) ── */
+.vh-orc { position: absolute; right: 1%; top: 4%; width: min(26vw, 120px); pointer-events: none; user-select: none; filter: drop-shadow(0 8px 10px rgba(0,0,0,.45)); }
+.vh-vine, .vh-bq { user-select: none; }
+.vf-laceimg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; user-select: none; }
+.vf-cardwrap { aspect-ratio: 760 / 1231; }
+.vf-cardwrap .vf-lace { background: none !important; -webkit-mask: none !important; mask: none !important; }
+.vf-cardwrap .vf-laceinner { inset: 23% 19% 17% 19%; background: none; border: 0; box-shadow: none; padding: 0; }
+.vf-cardwrap .vf-date { margin-top: 6%; font-size: 13px; }
+.vf-cardwrap .vf-n { font-size: clamp(30px, 9.5vw, 44px); }
+.vgc { position: absolute; width: clamp(70px, 22vw, 110px); user-select: none; filter: drop-shadow(0 3px 4px rgba(0,0,0,.4)); }
+.vgc-tl { left: 6px; top: 6px; } .vgc-tr { right: 6px; top: 6px; transform: scaleX(-1); }
+.vgc-bl { left: 6px; bottom: 6px; transform: scaleY(-1); } .vgc-br { right: 6px; bottom: 6px; transform: scale(-1,-1); }
+.dress-tray { position: relative; width: min(88vw, 400px); margin: 18px auto 0; aspect-ratio: 900 / 863; filter: drop-shadow(0 18px 22px rgba(0,0,0,.55)); }
+.dress-tray-img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; user-select: none; }
+.dress-tray-in { position: absolute; inset: 20% 16%; display: grid; grid-template-columns: 1fr 1fr; place-items: center; gap: 10px; }
+.dress-tray .dress-sw { width: clamp(44px, 14vw, 64px); height: clamp(44px, 14vw, 64px); }

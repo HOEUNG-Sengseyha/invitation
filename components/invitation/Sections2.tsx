@@ -317,13 +317,17 @@ export function DressCode() {
     <section className="section paper-cream" style={{ color: "var(--deep)" }}>
       <div className="section-inner" style={{ maxWidth: 520 }}>
         <SectionTitle light>{km ? "ពណ៌សម្លៀកបំពាក់" : "Colours of our evening"}</SectionTitle>
-        <div data-r className="mt-4 flex justify-center gap-5">
-          {sw.map(([c, k, e]) => (
-            <div key={c} className="flex flex-col items-center gap-2">
-              <i className="dress-sw" style={{ background: c }} />
-              <span className="km f-body" style={{ fontSize: 12.5 }}>{km ? k : e}</span>
-            </div>
-          ))}
+        <div data-r className="dress-tray">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/img/tray.webp" alt="" draggable={false} className="dress-tray-img" />
+          <div className="dress-tray-in">
+            {sw.map(([c, k, e]) => (
+              <div key={c} className="flex flex-col items-center gap-1.5">
+                <i className="dress-sw" style={{ background: c }} />
+                <span className="km f-body" style={{ fontSize: 11.5, color: "#2b2b2b" }}>{km ? k : e}</span>
+              </div>
+            ))}
+          </div>
         </div>
         <p data-r className="km f-body mt-6" style={{ fontSize: 15, textWrap: "pretty" } as any}>
           {km ? "យើងខ្ញុំសូមអញ្ជើញភ្ញៀវទាំងអស់ស្លៀកពាក់តាមពណ៌ខាងលើ។ សូមជៀសវាងពណ៌ស និងពណ៌ខ្មៅទាំងស្រុង។" : "We would love our guests to dress in these tones. Please avoid all-white and all-black outfits."}

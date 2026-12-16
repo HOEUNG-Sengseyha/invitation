@@ -22,10 +22,11 @@ export default function VelvetHero() {
       <div className="vh-frame">
         <Photo url={w.cover_photo_url} pos={undefined} className="vh-photo" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="vh-ring" src="/kit/monogram-frame.webp" alt="" draggable={false} />
+        <img className="vh-ring" src="/kit/monogram-blank.webp" alt="" draggable={false} />
       </div>
       <Slot file="amaranthus.webp" className="vh-vine" />
       <Slot file="bouquet.webp" className="vh-bq" />
+      <Slot file="orchid.webp" className="vh-orc" />
 
       <div className="vh-text">
         <div data-r className="foil f-moulpali km vh-ttl">{w.invitation_title_km || t.welcome}</div>
