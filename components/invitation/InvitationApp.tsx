@@ -7,6 +7,7 @@ import { gsap, ScrollTrigger, setupProgramme, setupReveals } from "@/lib/gsap";
 import { Ctx, dictFor, type Rsvp } from "./ctx";
 import Envelope from "./Envelope";
 import VelvetEntry from "./VelvetEntry";
+import VelvetHero from "./VelvetHero";
 import Cover from "./Cover";
 import TopBar from "./TopBar";
 import { FormalInvitation, Couple, Countdown, Programme } from "./Sections1";
@@ -120,7 +121,7 @@ export default function InvitationApp({ wedding, preview = false }: { wedding: W
         {w.music_url && <audio ref={audio} src={w.music_url} loop preload="auto" />}
         <TopBar visible={opened} muted={muted} hasMusic={!!w.music_url} onToggleMusic={toggleMusic} />
         <main ref={main}>
-          <Cover />
+          {w.palette_json.tpl === "velvet" ? <VelvetHero /> : <Cover />}
           <FormalInvitation />
           <Couple />
           <Countdown />
