@@ -37,7 +37,7 @@ export const DEFAULT_WEDDING: Wedding = {
   palette_json: THEMES[0].palette,
   cover_photo_url: null, envelope_bg_url: null, arch_photo_url: null,
   couple_photo_url: null, candlelight_photo_url: null,
-  gallery_urls: [], khqr_aba_url: null, khqr_acleda_url: null, music_url: null,
+  gallery_urls: [], gallery_pos: [], khqr_aba_url: null, khqr_acleda_url: null, music_url: null,
 };
 
 /** Fill gaps in a DB row with defaults so the UI never crashes on null/empty JSON. */
@@ -53,5 +53,6 @@ export function normalizeWedding(row: Partial<Wedding> | null | undefined): Wedd
   if (!Array.isArray(out.love_story_json)) out.love_story_json = d.love_story_json;
   if (!Array.isArray(out.schedule_json)) out.schedule_json = d.schedule_json;
   if (!Array.isArray(out.gallery_urls)) out.gallery_urls = [];
+  if (!Array.isArray(out.gallery_pos)) out.gallery_pos = [];
   return out as Wedding;
 }

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { gsap } from "@/lib/gsap";
 import { useInvite } from "./ctx";
 import Photo from "./Photo";
+import { GALLERY_RATIOS, galleryRatio, posAt, posCss } from "@/lib/pos";
 import Monogram from "./Monogram";
 import { SectionTitle } from "./bits";
 import { Corners, Crest, Divider } from "./Ornaments";
@@ -44,7 +45,7 @@ export function LoveStory() {
         <div ref={track} className="story-snap md:!flex md:!overflow-visible md:!px-[10vw]" style={{ width: "max-content", minWidth: "100%", gap: 28 } as any}>
           {w.love_story_json.map((s, i) => (
             <figure key={i} className="m-0 shrink-0 md:!w-[340px]" style={{ background: "var(--cream)", padding: 10, borderRadius: 4, boxShadow: "0 24px 40px -20px rgba(0,0,0,.55)", transform: `rotate(${i % 2 ? 1.2 : -1.2}deg)`, color: "var(--deep)" }}>
-              <Photo url={s.image_url} style={{ aspectRatio: "4 / 5" }} />
+              <Photo url={s.image_url} pos={s.pos} style={{ aspectRatio: "4 / 5" }} />
               <figcaption className="km f-body px-2 py-3 text-center" style={{ fontSize: 14.5 }}>{lang === "km" ? s.caption_km : s.caption_en}</figcaption>
             </figure>
           ))}
@@ -156,7 +157,7 @@ export function Gallery() {
   const { w, t } = useInvite();
   const [open, setOpen] = useState<number | null>(null);
   const urls = w.gallery_urls;
-  const ratios = ["3/4", "1/1", "4/5", "3/2", "4/5", "1/1"];
+  const ratios = GALLERY_RATIOS;
   return (
     <section className="section paper-cream" style={{ color: "var(--deep)" }}>
       <div className="section-inner" style={{ maxWidth: 900 }}>
@@ -166,7 +167,7 @@ export function Gallery() {
             ? urls.map((u, i) => (
                 <button key={u + i} data-pop onClick={() => setOpen(i)} className="cursor-zoom-in border-0 bg-transparent p-0" style={{ borderRadius: 3, overflow: "hidden", boxShadow: "0 10px 24px -14px rgba(60,40,10,.6)" }}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={u} alt="" loading="lazy" style={{ display: "block", width: "100%", height: "auto" }} />
+                  <img src={u} alt="" loading="lazy" style={{ display: "block", width: "100%", aspectRatio: galleryRatio(i), objectFit: "cover", objectPosition: posCss(posAt(w.gallery_pos, i)) }} />
                 </button>
               ))
             : ratios.map((r, i) => <Photo key={i} style={{ aspectRatio: r, borderRadius: 3, opacity: 0.85 }} />)}
@@ -302,6 +303,31 @@ export function ThankYou() {
           ))}
           <button className="pill-btn km" style={{ height: 40, padding: "0 18px", fontFamily: "var(--f-body)", letterSpacing: 0 }} onClick={copy}>{copied ? t.copied : t.copy}</button>
         </div>
+      </div>
+    </section>
+  );
+}
+
+/* ───────────── Dress code (Velvet Folio template) ───────────── */
+export function DressCode() {
+  const { lang } = useInvite();
+  const km = lang === "km";
+  const sw: [string, string, string][] = [["#4b2f22", "ត្នោតកំណាត់ទុំ", "Brown velvet"], ["#6b7340", "បៃតងអូលីវ", "Olive"], ["#f1e7d3", "ពណ៌ភ្លុក", "Ivory"], ["#d8be8b", "ពណ៌សាំបាញ៉ែ", "Champagne"]];
+  return (
+    <section className="section paper-cream" style={{ color: "var(--deep)" }}>
+      <div className="section-inner" style={{ maxWidth: 520 }}>
+        <SectionTitle light>{km ? "ពណ៌សម្លៀកបំពាក់" : "Colours of our evening"}</SectionTitle>
+        <div data-r className="mt-4 flex justify-center gap-5">
+          {sw.map(([c, k, e]) => (
+            <div key={c} className="flex flex-col items-center gap-2">
+              <i className="dress-sw" style={{ background: c }} />
+              <span className="km f-body" style={{ fontSize: 12.5 }}>{km ? k : e}</span>
+            </div>
+          ))}
+        </div>
+        <p data-r className="km f-body mt-6" style={{ fontSize: 15, textWrap: "pretty" } as any}>
+          {km ? "យើងខ្ញុំសូមអញ្ជើញភ្ញៀវទាំងអស់ស្លៀកពាក់តាមពណ៌ខាងលើ។ សូមជៀសវាងពណ៌ស និងពណ៌ខ្មៅទាំងស្រុង។" : "We would love our guests to dress in these tones. Please avoid all-white and all-black outfits."}
+        </p>
       </div>
     </section>
   );

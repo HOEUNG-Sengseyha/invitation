@@ -5,9 +5,12 @@ export interface Palette {
   paper: string; deep: string;
   foil_start: string; foil_mid: string; foil_end: string;
   cream: string; accent: string;
+  tpl?: "velvet"; // template flag: velvet = lace card + dress code
   envelope?: string; // envelope paper colour (optional → falls back to the theme default)
 }
-export interface LoveStoryItem { image_url: string | null; caption_km: string; caption_en: string }
+/** Focal point of a photo inside its frame, in percent (object-position). */
+export interface Pos { x: number; y: number }
+export interface LoveStoryItem { image_url: string | null; caption_km: string; caption_en: string; pos?: Pos }
 export interface ScheduleItem {
   time_km: string; time_en: string; title_km: string; title_en: string; icon_type: IconType;
 }
@@ -30,6 +33,7 @@ export interface Wedding {
   cover_photo_url: string | null; envelope_bg_url: string | null; arch_photo_url: string | null;
   couple_photo_url: string | null; candlelight_photo_url: string | null;
   gallery_urls: string[];
+  gallery_pos: Pos[]; // parallel to gallery_urls (needs migration 007)
   khqr_aba_url: string | null; khqr_acleda_url: string | null; music_url: string | null;
   updated_at?: string;
 }

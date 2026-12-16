@@ -10,7 +10,8 @@ import type { IconType, Palette, Wedding } from "@/lib/types";
 import GuestsPanel from "./Guests";
 import { ownerApi, ownerWishApi } from "@/lib/guestApi";
 import WishesPanel from "./Wishes";
-import { DropZone, Hex, ImageField, Text } from "./Fields";
+import { DropZone, Hex, ImageField, PosFrame, PosImageField, Text } from "./Fields";
+import { CENTER, galleryRatio, posAt } from "@/lib/pos";
 
 const ICON_TYPES: IconType[] = ["procession", "ring", "haircut", "blessing", "feast"];
 
@@ -37,6 +38,7 @@ export default function Studio({ weddingId }: { weddingId: string }) {
   const wishApi = useMemo(() => ownerWishApi(sb, weddingId), [sb, weddingId]);
   const frame = useRef<HTMLIFrameElement>(null);
   const [frameKey, setFrameKey] = useState(0);
+  const hasPosCol = useRef(true); // false until migration 007 has been run
 
   // load (or create) the signed-in user's wedding
   useEffect(() => {
@@ -46,6 +48,7 @@ export default function Studio({ weddingId }: { weddingId: string }) {
       const { data: row, error } = await sb.from("weddings").select("*").eq("id", weddingId).maybeSingle();
       if (error) return setStatus("Error: " + error.message);
       if (!row) return setStatus("Invitation not found (or it belongs to another account).");
+      hasPosCol.current = "gallery_pos" in row;
       const n = normalizeWedding(row);
       setW(n); setSaved(n); setStatus("");
     })();
@@ -69,9 +72,11 @@ export default function Studio({ weddingId }: { weddingId: string }) {
   const save = async () => {
     setStatus("Saving…");
     const { id: _i, user_id: _u, updated_at: _t, ...rest } = w as any;
+    if (!hasPosCol.current) delete rest.gallery_pos; // column not created yet (run 007_gallery_pos.sql)
     const { data, error } = await sb.from("weddings").update(rest).eq("id", id).select().single();
     if (error) return setStatus(error.code === "23505" ? "That slug is already taken." : "Error: " + error.message);
-    const n = normalizeWedding(data); setW(n); setSaved(n); setStatus("Saved ✓");
+    hasPosCol.current = "gallery_pos" in data;
+    const n = normalizeWedding(data); setW(n); setSaved(n); setStatus(hasPosCol.current ? "Saved ✓" : "Saved ✓ (photo positions need 007_gallery_pos.sql)");
     if (n.slug !== saved?.slug) setFrameKey((k) => k + 1);
     setTimeout(() => setStatus(""), 2500);
   };
@@ -191,20 +196,23 @@ export default function Studio({ weddingId }: { weddingId: string }) {
           </Card>
 
           <Card title="Pre-wedding gallery">
-            <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-              {w.gallery_urls.map((u, i) => (
-                <div key={u} style={{ position: "relative" }}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={u} alt="" style={{ width: "100%", aspectRatio: "1", objectFit: "cover", borderRadius: 6 }} />
-                  <div style={{ position: "absolute", inset: "auto 0 0 0", display: "flex", justifyContent: "space-between", padding: 3, background: "#000a", borderRadius: "0 0 6px 6px" }}>
-                    {[["←", () => set("gallery_urls", move(w.gallery_urls, i, -1))], ["✕", () => { removeMedia(sb, u); set("gallery_urls", w.gallery_urls.filter((_, k) => k !== i)); }], ["→", () => set("gallery_urls", move(w.gallery_urls, i, 1))]].map(([l, f]: any) => (
-                      <button key={l} onClick={f} style={{ color: "#fff", background: "none", border: 0, fontSize: 15, padding: "0 6px", cursor: "pointer" }}>{l}</button>
-                    ))}
-                  </div>
-                </div>
-              ))}
+            <p className="muted" style={{ fontSize: 12.5, margin: "0 0 8px" }}>Drag a photo to choose which part shows in its frame. Select many files at once to upload together.</p>
+            <div className="grid grid-cols-2 items-start gap-3 sm:grid-cols-3">
+              {w.gallery_urls.map((u, i) => {
+                const pos = w.gallery_urls.map((_, k) => posAt(w.gallery_pos, k)); // padded copy, parallel to urls
+                const reorder = (d: number) => { const j = i + d; if (j < 0 || j >= pos.length) return; const U = [...w.gallery_urls], P = [...pos]; [U[i], U[j]] = [U[j], U[i]]; [P[i], P[j]] = [P[j], P[i]]; setW((p) => (p ? { ...p, gallery_urls: U, gallery_pos: P } : p)); };
+                return (
+                  <PosFrame key={u} url={u} pos={pos[i]} aspect={galleryRatio(i)} onChange={(np) => setW((p) => (p ? { ...p, gallery_pos: p.gallery_urls.map((_, k) => (k === i ? np : posAt(p.gallery_pos, k))) } : p))}>
+                    <div style={{ position: "absolute", inset: "auto 0 0 0", display: "flex", justifyContent: "space-between", padding: 3, background: "#000a" }} onPointerDown={(e) => e.stopPropagation()}>
+                      <button onClick={() => reorder(-1)} style={{ color: "#fff", background: "none", border: 0, fontSize: 15, padding: "0 6px", cursor: "pointer" }}>←</button>
+                      <button onClick={() => { removeMedia(sb, u); setW((p) => (p ? { ...p, gallery_urls: p.gallery_urls.filter((_, k) => k !== i), gallery_pos: p.gallery_urls.map((_, k) => posAt(p.gallery_pos, k)).filter((_, k) => k !== i) } : p)); }} style={{ color: "#fff", background: "none", border: 0, fontSize: 15, padding: "0 6px", cursor: "pointer" }}>✕</button>
+                      <button onClick={() => reorder(1)} style={{ color: "#fff", background: "none", border: 0, fontSize: 15, padding: "0 6px", cursor: "pointer" }}>→</button>
+                    </div>
+                  </PosFrame>
+                );
+              })}
             </div>
-            <div className="mt-3"><DropZone {...up} folder="gallery" multiple label="Drop or tap to add photos (multiple)" onUploaded={(u) => setW((p) => (p ? { ...p, gallery_urls: [...p.gallery_urls, u] } : p))} /></div>
+            <div className="mt-3"><DropZone {...up} folder="gallery" multiple label="Drop or tap to add photos (select many)" onUploaded={(u) => setW((p) => (p ? { ...p, gallery_urls: [...p.gallery_urls, u], gallery_pos: [...p.gallery_urls.map((_, k) => posAt(p.gallery_pos, k)), CENTER] } : p))} /></div>
           </Card>
 
           <Card title="Love story">
@@ -212,7 +220,7 @@ export default function Studio({ weddingId }: { weddingId: string }) {
               const upd = (patch: Partial<typeof s>) => set("love_story_json", w.love_story_json.map((x, k) => (k === i ? { ...x, ...patch } : x)));
               return (
                 <div key={i} style={{ borderTop: i ? "1px solid #eee" : 0, paddingTop: i ? 12 : 0, marginTop: i ? 12 : 0 }}>
-                  <ImageField {...up} label={`Chapter ${i + 1} photo`} aspect="4/5" url={s.image_url} onChange={(u) => upd({ image_url: u })} />
+                  <PosImageField {...up} label={`Chapter ${i + 1} photo (drag to reposition)`} aspect="4/5" url={s.image_url} pos={s.pos} onChange={(u, p) => upd({ image_url: u, pos: p })} />
                   <Text label="Caption (Khmer)" value={s.caption_km} onChange={(v) => upd({ caption_km: v })} />
                   <Text label="Caption (English)" value={s.caption_en} onChange={(v) => upd({ caption_en: v })} />
                   <div className="mt-2 flex gap-2">
@@ -223,7 +231,10 @@ export default function Studio({ weddingId }: { weddingId: string }) {
                 </div>
               );
             })}
-            <button className="btn mt-3" onClick={() => set("love_story_json", [...w.love_story_json, { image_url: null, caption_km: "", caption_en: "" }])}>+ Add chapter</button>
+            <div className="mt-3 grid2">
+              <button className="btn" onClick={() => set("love_story_json", [...w.love_story_json, { image_url: null, caption_km: "", caption_en: "" }])}>+ Add chapter</button>
+              <DropZone {...up} folder="cover" multiple label="Select many photos → one chapter each" onUploaded={(u) => setW((p) => (p ? { ...p, love_story_json: [...p.love_story_json, { image_url: u, pos: CENTER, caption_km: "", caption_en: "" }] } : p))} />
+            </div>
           </Card>
 
           <Card title="Gift QR codes">

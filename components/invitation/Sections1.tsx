@@ -26,7 +26,15 @@ export function FormalInvitation() {
         <Crest style={{ width: 60, margin: "0 auto", color: "var(--foil-start)" }} />
         <SectionTitle light>{w.invitation_title_km}</SectionTitle>
         {guest && <div data-r className="km f-body mb-4" style={{ fontSize: 14 }}>{t.dear} <b className="f-moul" style={{ fontWeight: 400 }}>{guest}</b></div>}
-        <Lines lines={paras} className="f-body" style={{ fontSize: "clamp(14px, 3.9vw, 16.5px)", textWrap: "pretty" } as any} />
+        {w.palette_json.tpl === "velvet" ? (
+          <div className="lace-wrap">
+            <div data-lace className="lace-card">
+              <Lines lines={paras} className="f-body" style={{ fontSize: "clamp(14px, 3.9vw, 16.5px)", textWrap: "pretty" } as any} />
+            </div>
+          </div>
+        ) : (
+          <Lines lines={paras} className="f-body" style={{ fontSize: "clamp(14px, 3.9vw, 16.5px)", textWrap: "pretty" } as any} />
+        )}
 
         <div data-pop className="mx-auto my-9" style={{ width: "min(74vw, 300px)" }}>
           <div style={{ borderRadius: "999px 999px 6px 6px", padding: 7, border: "1px solid var(--foil-start)", background: "var(--cream)", boxShadow: "0 18px 38px -18px rgba(60,40,10,.55)" }}>

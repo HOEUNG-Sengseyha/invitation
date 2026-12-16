@@ -177,3 +177,22 @@ img { max-width: 100%; }
 .mono-km .mono-line { display: none; }
 .cover-sh .foil, .cover-sh .f-serif, .cover-sh .f-body, .cover-sh .f-moul { filter: drop-shadow(0 1px 6px rgba(0,0,0,.65)); }
 .mono-km .foil { filter: drop-shadow(0 1px 2px rgba(40,30,5,.6)); }
+
+/* ── Velvet Folio template: lace card ── */
+.lace-wrap { margin: 18px auto 6px; max-width: 460px; perspective: 900px; filter: drop-shadow(0 16px 20px rgba(50,30,10,.32)); transition: transform .7s cubic-bezier(.2,.8,.2,1), filter .7s; }
+.lace-wrap:hover { transform: translateY(-5px) rotateX(2.5deg) scale(1.012); filter: drop-shadow(0 26px 28px rgba(50,30,10,.36)); }
+.lace-card {
+  position: relative; padding: 30px 22px 28px; color: var(--deep);
+  background:
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--foil-mid) 40%, transparent) 1px, transparent 1.6px) 0 0 / 11px 11px,
+    var(--cream);
+  -webkit-mask: radial-gradient(circle 7px at 50% 0, #0000 96%, #000) top / 18px 51% repeat-x, radial-gradient(circle 7px at 50% 100%, #0000 96%, #000) bottom / 18px 51% repeat-x;
+          mask: radial-gradient(circle 7px at 50% 0, #0000 96%, #000) top / 18px 51% repeat-x, radial-gradient(circle 7px at 50% 100%, #0000 96%, #000) bottom / 18px 51% repeat-x;
+  overflow: hidden;
+}
+.lace-card::before { content: ""; position: absolute; inset: 14px; border: 1px dashed var(--foil-start); border-radius: 3px; pointer-events: none; opacity: .7; }
+.lace-card::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.55) 50%, transparent 65%); transform: translateX(-120%); }
+.lace-card.lace-sheen::after { animation: lace-sheen 1.6s ease-out .15s 1 both; }
+@keyframes lace-sheen { to { transform: translateX(120%); } }
+@media (prefers-reduced-motion: reduce) { .lace-wrap { transition: none; } .lace-card.lace-sheen::after { animation: none; } }
+.dress-sw { width: 54px; height: 54px; border-radius: 50%; border: 2px solid var(--cream); box-shadow: 0 6px 14px -6px rgba(40,25,10,.55), inset 0 0 0 1px rgba(0,0,0,.12); }

@@ -27,6 +27,13 @@ export function setupReveals(root: HTMLElement) {
       gsap.from(lines, { yPercent: 115, duration: 1.1, ease: "power4.out", stagger: 0.12, scrollTrigger: trig(el, "top 90%"), clearProps: "transform" });
     });
 
+    // lace card: rises out of the page with a slight 3D tilt, settles, then one soft sheen passes over it
+    gsap.utils.toArray<HTMLElement>("[data-lace]").forEach((el) => {
+      gsap.fromTo(el, { y: 70, rotateX: -16, scale: 0.93, opacity: 0, transformPerspective: 900, transformOrigin: "50% 100%" },
+        { y: 0, rotateX: 0, scale: 1, opacity: 1, duration: 1.7, ease: "expo.out", scrollTrigger: trig(el, "top 86%"),
+          onComplete: () => { gsap.set(el, { clearProps: "transform,opacity" }); el.classList.add("lace-sheen"); } });
+    });
+
     gsap.utils.toArray<HTMLElement>("[data-pop]").forEach((el) => {
       gsap.from(el, { scale: 0.9, opacity: 0, duration: 1.2, ease: "power3.out", scrollTrigger: trig(el), clearProps: "transform,opacity" });
     });

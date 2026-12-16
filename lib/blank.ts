@@ -10,8 +10,8 @@ export const toLocalInput = (iso: string) => {
 export const fromLocalInput = (v: string) => (v ? new Date(`${v}:00+07:00`).toISOString() : "");
 
 /** A clean starting point for a NEW couple: no one else's parents, venue or dates. */
-export function blankWedding(o: { slug: string; groomKm: string; groomEn: string; groomShort: string; brideKm: string; brideEn: string; brideShort: string; dateIso: string }): Omit<Wedding, "id" | "user_id"> {
-  const { id: _i, user_id: _u, ...base } = DEFAULT_WEDDING;
+export function blankWedding(o: { slug: string; groomKm: string; groomEn: string; groomShort: string; brideKm: string; brideEn: string; brideShort: string; dateIso: string }): Omit<Wedding, "id" | "user_id" | "gallery_pos"> {
+  const { id: _i, user_id: _u, gallery_pos: _g, ...base } = DEFAULT_WEDDING; // gallery_pos omitted: column has a DB default
   const d = dateWords(o.dateIso, "km");
   return {
     ...base,
