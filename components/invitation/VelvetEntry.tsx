@@ -18,23 +18,6 @@ function Medallion({ a, b }: { a: string; b: string }) {
   );
 }
 
-/** Hanging green amaranthus-style vine (own drawing). */
-function Vine({ className = "" }: { className?: string }) {
-  const strands = [[8, 120], [22, 170], [36, 95], [50, 140]];
-  return (
-    <svg className={className} viewBox="0 0 70 190" aria-hidden>
-      {strands.map(([x, len], k) => (
-        <g key={k}>
-          <path d={`M${x} 0C${x + 4} ${len * 0.3} ${x - 4} ${len * 0.6} ${x + 2} ${len}`} stroke="#5d6f2b" strokeWidth="1.4" fill="none" />
-          {Array.from({ length: Math.floor(len / 6) }, (_, i) => (
-            <ellipse key={i} cx={x + Math.sin(i * 0.9) * 3.2 + (i % 2 ? 3 : -3)} cy={4 + i * 6} rx="3.4" ry="4.2" fill={i % 3 ? "#8a9a3a" : "#b4c25a"} opacity=".92" />
-          ))}
-        </g>
-      ))}
-    </svg>
-  );
-}
-
 export default function VelvetEntry({ onOpenStart, onDone }: { onOpenStart: () => void; onDone: () => void }) {
   const { w, lang, t, guest, setLang } = useInvite();
   const root = useRef<HTMLDivElement>(null);
@@ -87,7 +70,9 @@ export default function VelvetEntry({ onOpenStart, onDone }: { onOpenStart: () =
 
   return (
     <div ref={root} className="vf-stage fixed inset-0 z-[100] overflow-hidden" onClick={stage === "card" ? enter : undefined}>
-      <Vine className="vf-vine" />
+      {/* eslint-disable @next/next/no-img-element */}
+      <img className="vf-vine" src="/img/amaranthus.webp" alt="" draggable={false} />
+      <img className="vf-orc" src="/img/orchid.webp" alt="" draggable={false} />
       <div className="vf-lang" onClick={(e) => e.stopPropagation()}>
         <button className={lang === "km" ? "on" : ""} onClick={() => setLang("km")}>ខ្មែរ</button>
         <button className={lang === "en" ? "on" : ""} onClick={() => setLang("en")}>EN</button>

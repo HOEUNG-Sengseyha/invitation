@@ -17,22 +17,24 @@ export default function VelvetHero() {
   const { w, lang, t } = useInvite();
   const dw = dateWords(w.wedding_date_iso, lang);
   const gK = khGiven(w.groom_name_km), bK = khGiven(w.bride_name_km);
+  const cap = (s: string) => (s ? s[0].toUpperCase() + s.slice(1).toLowerCase() : "");
+  // Latin script line only when it really is Latin: otherwise it repeats the Khmer names above it.
+  const latin = /[A-Za-z]/.test(w.groom_short_en) && /[A-Za-z]/.test(w.bride_short_en);
   return (
     <section id="top" className="vh">
       <div className="vh-frame">
         <Photo url={w.cover_photo_url} pos={undefined} className="vh-photo" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="vh-ring" src="/kit/monogram-blank.webp" alt="" draggable={false} />
+        <img className="vh-ring" src="/img/calla-oval.webp" alt="" draggable={false} />
+        <Slot file="bouquet.webp" className="vh-bq" />
+        <Slot file="amaranthus.webp" className="vh-vine" />
       </div>
-      <Slot file="amaranthus.webp" className="vh-vine" />
-      <Slot file="bouquet.webp" className="vh-bq" />
-      <Slot file="orchid.webp" className="vh-orc" />
 
       <div className="vh-text">
         <div data-r className="foil f-moulpali km vh-ttl">{w.invitation_title_km || t.welcome}</div>
         <div data-r className="vh-we f-serif">The Wedding Of</div>
         <div data-r className="vh-kn km f-moulpali">{gK} <span>&amp;</span> {bK}</div>
-        <div data-r className="vh-en f-script">{w.groom_short_en[0] + w.groom_short_en.slice(1).toLowerCase()} <span>&amp;</span> {w.bride_short_en[0] + w.bride_short_en.slice(1).toLowerCase()}</div>
+        {latin && <div data-r className="vh-en f-script">{cap(w.groom_short_en)} <span>&amp;</span> {cap(w.bride_short_en)}</div>}
         <div data-r className="vh-when">
           <div className="km f-body">{dw.weekday}</div>
           <b className="f-serif">{dw.day}</b>
