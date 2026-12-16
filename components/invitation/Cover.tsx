@@ -13,7 +13,7 @@ export default function Cover() {
 
   return (
     <section id="top" className="cover-sh relative flex w-full items-center justify-center overflow-hidden text-center" style={{ minHeight: "100svh", height: "100svh", color: "var(--foil-end)" }}>
-      <Photo url={w.cover_photo_url} className="absolute inset-0" />
+      <Photo url={w.cover_photo_url} pos={w.palette_json.pos?.cover} className="absolute inset-0" />
       <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(8,5,2,.5) 0%, rgba(8,5,2,.08) 26%, rgba(8,5,2,.08) 46%, rgba(8,5,2,.5) 74%, rgba(8,5,2,.82) 100%)" }} />
       <Corners className="cv-corners" inset={12} size={64} top={60} />
 

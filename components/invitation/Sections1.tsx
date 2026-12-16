@@ -46,7 +46,7 @@ export function FormalInvitation() {
 
         <div data-pop className="mx-auto my-9" style={{ width: "min(74vw, 300px)" }}>
           <div style={{ borderRadius: "999px 999px 6px 6px", padding: 7, border: "1px solid var(--foil-start)", background: "var(--cream)", boxShadow: "0 18px 38px -18px rgba(60,40,10,.55)" }}>
-            <Photo url={w.arch_photo_url} style={{ aspectRatio: "3 / 4", borderRadius: "999px 999px 2px 2px", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.25)" }} />
+            <Photo url={w.arch_photo_url} pos={w.palette_json.pos?.arch} style={{ aspectRatio: "3 / 4", borderRadius: "999px 999px 2px 2px", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.25)" }} />
           </div>
         </div>
 

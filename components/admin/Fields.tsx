@@ -84,15 +84,16 @@ export function PosFrame({ url, pos, aspect, onChange, children }: { url: string
   const img = useRef<HTMLImageElement>(null);
   const drag = useRef<{ x: number; y: number; p: Pos } | null>(null);
   const p = pos ?? CENTER;
+  const z = Math.max(1, p.z ?? 1);
   const clamp = (v: number) => Math.max(0, Math.min(100, v));
   const move = (e: React.PointerEvent) => {
     const d = drag.current, b = box.current, im = img.current;
     if (!d || !b || !im || !im.naturalWidth) return;
     const fw = b.clientWidth, fh = b.clientHeight;
-    const s = Math.max(fw / im.naturalWidth, fh / im.naturalHeight); // object-fit: cover scale
+    const s = Math.max(fw / im.naturalWidth, fh / im.naturalHeight) * z; // object-fit: cover scale (× zoom)
     const ox = im.naturalWidth * s - fw, oy = im.naturalHeight * s - fh; // hidden overflow in px
     // dragging the photo right reveals more of its left side → position % goes down
-    onChange({ x: ox > 1 ? clamp(d.p.x - ((e.clientX - d.x) / ox) * 100) : 50, y: oy > 1 ? clamp(d.p.y - ((e.clientY - d.y) / oy) * 100) : 50 });
+    onChange({ ...d.p, x: ox > 1 ? clamp(d.p.x - ((e.clientX - d.x) / ox) * 100) : 50, y: oy > 1 ? clamp(d.p.y - ((e.clientY - d.y) / oy) * 100) : 50 });
   };
   return (
     <div ref={box} style={{ position: "relative", width: "100%", aspectRatio: aspect, borderRadius: 8, overflow: "hidden", background: "#eee", border: "1px solid #e6dcc3", cursor: "grab", touchAction: "none" }}
@@ -101,7 +102,7 @@ export function PosFrame({ url, pos, aspect, onChange, children }: { url: string
       onPointerUp={(e) => { drag.current = null; (e.currentTarget as HTMLElement).style.cursor = "grab"; }}
       onPointerCancel={() => { drag.current = null; }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img ref={img} src={url} alt="" draggable={false} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: posCss(p), userSelect: "none", pointerEvents: "none" }} />
+      <img ref={img} src={url} alt="" draggable={false} style={{ position: "absolute", width: `${z * 100}%`, height: `${z * 100}%`, left: `${-(z - 1) * p.x}%`, top: `${-(z - 1) * p.y}%`, objectFit: "cover", objectPosition: posCss(p), userSelect: "none", pointerEvents: "none", maxWidth: "none" }} />
       <span style={{ position: "absolute", left: 6, top: 6, fontSize: 11, background: "#000a", color: "#fff", padding: "1px 7px", borderRadius: 99, pointerEvents: "none" }}>✥ drag</span>
       {children}
     </div>
@@ -116,6 +117,10 @@ export function PosImageField({ label, url, pos, onChange, sb, weddingId, folder
       {url && (
         <div style={{ position: "relative", marginBottom: 6 }}>
           <PosFrame url={url} pos={pos} aspect={aspect} onChange={(p) => onChange(url, p)} />
+          <label style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 6, fontSize: 12 }}>Zoom
+            <input type="range" min={1} max={3} step={0.05} value={pos?.z ?? 1} onChange={(e) => onChange(url, { ...(pos ?? CENTER), z: Number(e.target.value) })} style={{ flex: 1 }} />
+            <span style={{ width: 34 }}>{(pos?.z ?? 1).toFixed(2)}×</span>
+          </label>
           <button type="button" className="btn danger" style={{ position: "absolute", top: 6, right: 6, padding: ".3em .8em" }} onClick={() => { removeMedia(sb, url); onChange(null, CENTER); }}>Remove</button>
         </div>
       )}

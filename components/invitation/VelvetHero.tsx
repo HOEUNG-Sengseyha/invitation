@@ -23,7 +23,7 @@ export default function VelvetHero() {
   return (
     <section id="top" className="vh">
       <div className="vh-frame">
-        <Photo url={w.cover_photo_url} pos={undefined} className="vh-photo" />
+        <Photo url={w.cover_photo_url} pos={w.palette_json.pos?.cover} className="vh-photo" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="vh-ring" src="/img/calla-oval.webp" alt="" draggable={false} />
         <Slot file="bouquet.webp" className="vh-bq" />

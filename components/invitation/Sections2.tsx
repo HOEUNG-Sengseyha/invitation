@@ -85,7 +85,7 @@ export function Candle() {
   return (
     <section className="relative flex w-full select-none flex-col items-center justify-between overflow-hidden text-center" style={{ minHeight: "100svh", color: "var(--foil-end)" }}>
       <div ref={box} onPointerDown={onDown} className="absolute inset-0 cursor-pointer" style={{ touchAction: "manipulation" }}>
-        <Photo url={w.candlelight_photo_url} className="absolute inset-0" />
+        <Photo url={w.candlelight_photo_url} pos={w.palette_json.pos?.candle} className="absolute inset-0" />
         <div className="absolute inset-0 pointer-events-none" style={{ background: "linear-gradient(180deg, rgba(8,5,2,.78), rgba(8,5,2,.35) 45%, rgba(8,5,2,.72))" }} />
         <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(60% 40% at 50% 80%, rgba(255,170,70,.22), transparent)", animation: "glow 4s ease-in-out infinite" }} />
         <style>{`@keyframes glow{0%,100%{opacity:.7}50%{opacity:1}}`}</style>

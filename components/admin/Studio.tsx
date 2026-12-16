@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import { normalizeWedding } from "@/lib/defaults";
 import { PALETTE_KEYS, THEMES } from "@/lib/themes";
 import { removeMedia } from "@/lib/media";
-import type { IconType, Palette, Wedding } from "@/lib/types";
+import type { IconType, Palette, Pos, Wedding } from "@/lib/types";
 import GuestsPanel from "./Guests";
 import { ownerApi, ownerWishApi } from "@/lib/guestApi";
 import WishesPanel from "./Wishes";
@@ -82,6 +82,9 @@ export default function Studio({ weddingId }: { weddingId: string }) {
   };
   const pal = w.palette_json;
   const setPal = (p: Palette) => set("palette_json", p);
+  const pp = (k: string) => pal.pos?.[k];
+  const setPhoto = (field: "cover_photo_url" | "arch_photo_url" | "candlelight_photo_url", k: string, u: string | null, p: Pos) =>
+    setW((q) => (q ? { ...q, [field]: u, palette_json: { ...q.palette_json, pos: { ...q.palette_json.pos, [k]: p } } } : q));
   const up = { sb, weddingId: id } as const;
 
   return (
@@ -166,7 +169,7 @@ export default function Studio({ weddingId }: { weddingId: string }) {
           <Card title="Theme">
             <div className="flex flex-wrap gap-2">
               {THEMES.map((t) => (
-                <button key={t.id} className="btn ghost" onClick={() => setPal(t.palette)} style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                <button key={t.id} className="btn ghost" onClick={() => setPal({ ...t.palette, pos: pal.pos })} style={{ display: "flex", gap: 6, alignItems: "center" }}>
                   {[t.palette.paper, t.palette.foil_mid, t.palette.deep].map((c) => <i key={c} style={{ width: 14, height: 14, borderRadius: 7, background: c, border: "1px solid #0003" }} />)}
                   {t.name}
                 </button>
@@ -188,10 +191,10 @@ export default function Studio({ weddingId }: { weddingId: string }) {
           <Card title="Key photos">
             <div className="grid2">
               <ImageField {...up} label="Envelope background" url={w.envelope_bg_url} onChange={(u) => set("envelope_bg_url", u)} />
-              <ImageField {...up} label="Cover hero photo (also link preview, 1200×630 works best)" url={w.cover_photo_url} onChange={(u) => set("cover_photo_url", u)} />
-              <ImageField {...up} label="Arched invitation photo" aspect="3/4" url={w.arch_photo_url} onChange={(u) => set("arch_photo_url", u)} />
+              <PosImageField {...up} label="Cover hero photo, drag to reposition (also link preview)" aspect="760/925" url={w.cover_photo_url} pos={pp("cover")} onChange={(u, p) => setPhoto("cover_photo_url", "cover", u, p)} />
+              <PosImageField {...up} label="Arched invitation photo, drag to reposition" aspect="3/4" url={w.arch_photo_url} pos={pp("arch")} onChange={(u, p) => setPhoto("arch_photo_url", "arch", u, p)} />
               <ImageField {...up} label="Couple portrait" url={w.couple_photo_url} onChange={(u) => set("couple_photo_url", u)} />
-              <ImageField {...up} label="Candlelight photo" url={w.candlelight_photo_url} onChange={(u) => set("candlelight_photo_url", u)} />
+              <PosImageField {...up} label="Candlelight photo, drag to reposition" aspect="3/4" url={w.candlelight_photo_url} pos={pp("candle")} onChange={(u, p) => setPhoto("candlelight_photo_url", "candle", u, p)} />
             </div>
           </Card>
 

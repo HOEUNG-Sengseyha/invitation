@@ -6,10 +6,11 @@ export interface Palette {
   foil_start: string; foil_mid: string; foil_end: string;
   cream: string; accent: string;
   tpl?: "velvet"; // template flag: velvet = lace card + dress code
+  pos?: Record<string, Pos>; // focal points of single photos: cover, arch, candle (no DB migration: lives in palette_json)
   envelope?: string; // envelope paper colour (optional → falls back to the theme default)
 }
 /** Focal point of a photo inside its frame, in percent (object-position). */
-export interface Pos { x: number; y: number }
+export interface Pos { x: number; y: number; z?: number /* zoom 1–3, default 1 */ }
 export interface LoveStoryItem { image_url: string | null; caption_km: string; caption_en: string; pos?: Pos }
 export interface ScheduleItem {
   time_km: string; time_en: string; title_km: string; title_en: string; icon_type: IconType;
