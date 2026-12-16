@@ -23,6 +23,9 @@ const toLocal = (iso: string) => {
 const fromLocal = (v: string) => (v ? new Date(`${v}:00+07:00`).toISOString() : "");
 const move = <T,>(a: T[], i: number, d: number) => { const b = [...a], j = i + d; if (j < 0 || j >= b.length) return a; [b[i], b[j]] = [b[j], b[i]]; return b; };
 
+/* Must live at module level: a component defined inside Studio gets a new identity on every keystroke, remounting (and un-focusing) every input inside it. */
+const Card = ({ title, children }: { title: string; children: React.ReactNode }) => <section className="card"><h2>{title}</h2>{children}</section>;
+
 export default function Studio({ weddingId }: { weddingId: string }) {
   const router = useRouter();
   const sb = useMemo<SupabaseClient>(() => createClient(), []);
@@ -75,8 +78,6 @@ export default function Studio({ weddingId }: { weddingId: string }) {
   const pal = w.palette_json;
   const setPal = (p: Palette) => set("palette_json", p);
   const up = { sb, weddingId: id } as const;
-
-  const Card = ({ title, children }: { title: string; children: React.ReactNode }) => <section className="card"><h2>{title}</h2>{children}</section>;
 
   return (
     <div className="adm">

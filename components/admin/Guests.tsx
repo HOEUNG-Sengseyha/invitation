@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Guest, GuestApi } from "@/lib/guestApi";
 import { M, type MLang } from "@/lib/mgrText";
 
@@ -14,6 +14,7 @@ export default function GuestsPanel({ api, slug, couple, lang = "en", onChange }
   const [filter, setFilter] = useState("all");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
+  const submitting = useRef(false); // blocks double-clicks before state updates
 
   useEffect(() => { const m = localStorage.getItem("guest-msg"); if (m) setMsg(m); }, []);
   useEffect(() => { localStorage.setItem("guest-msg", msg); }, [msg]);
@@ -21,7 +22,7 @@ export default function GuestsPanel({ api, slug, couple, lang = "en", onChange }
   const load = useCallback(async () => {
     const r = await api.list();
     if (r.error) setNote(r.error.includes("guests") ? "Run supabase/migrations/002_guests.sql, 003_rsvp.sql and 004_dashboard.sql in the SQL Editor." : r.error);
-    else { setGuests(r.guests); onChange?.(r.guests); }
+    else { const seen = new Set<string>(); const uniq = r.guests.filter((g) => !seen.has(g.id) && seen.add(g.id)); setGuests(uniq); onChange?.(uniq); }
   }, [api, onChange]);
   useEffect(() => { load(); }, [load]);
 
@@ -31,13 +32,19 @@ export default function GuestsPanel({ api, slug, couple, lang = "en", onChange }
   const copy = async (s: string, label: string) => { await navigator.clipboard.writeText(s); flash(label); };
 
   const create = async () => {
-    const list = Array.from(new Set(names.split("\n").map((n) => n.trim()).filter(Boolean)));
-    if (!list.length) return;
-    setBusy(true);
-    const err = await api.add(list);
-    setBusy(false);
-    if (err) return setNote(err);
-    setNames(""); flash(`${t.created} ${list.length}`); load();
+    if (submitting.current) return;
+    // de-duplicate within the batch and against guests that already exist (case/space-insensitive)
+    const key = (n: string) => n.replace(/\s+/g, " ").trim().toLowerCase();
+    const have = new Set(guests.map((g) => key(g.name)));
+    const list: string[] = [];
+    for (const raw of names.split("\n")) { const n = raw.replace(/\s+/g, " ").trim(); if (n && !have.has(key(n))) { have.add(key(n)); list.push(n); } }
+    if (!list.length) { setNames(""); return flash(t.created + " 0"); }
+    submitting.current = true; setBusy(true);
+    try {
+      const err = await api.add(list);
+      if (err) return setNote(err);
+      setNames(""); flash(`${t.created} ${list.length}`); await load();
+    } finally { submitting.current = false; setBusy(false); }
   };
   const rename = async (g: Guest) => { const n = prompt(t.namePrompt, g.name)?.trim(); if (n && n !== g.name) { await api.rename(g.id, n); load(); } };
   const del = async (g: Guest) => { if (confirm(`${t.confirmDel} ${g.name}?`)) { await api.remove(g.id); load(); } };
